@@ -93,12 +93,16 @@ SPREADSHEET_ID = "1LBXioY51K9aDUQs_LB1u7-kuf4_0WvvJ_UFeE5oLzlY"
 ALLOWED_IDS = {877246890, 764878888, 234310045}
 ADMINS_FILE = os.path.join(DATA_DIR, "admins.json")
 
-SCORES = {"norm": 5, "over": 8, "tight": 2}
+SCORES = {"norm": 3, "over": 5, "tight": 1}
 VERDICT_TEXT = {"norm": "Норма", "over": "Перенорма", "tight": "Натяг"}
-LEGEND = "Норма = 5 баллов\nПеренорма = 8 баллов\nНатяг = 2 балла"
+LEGEND = ("Норма = 3 балла\n"
+          "Перенорма = 5 баллов\n"
+          "Натяг = 1 балл\n"
+          "Нет нормы = 0 баллов + предупреждение\n"
+          "Неактив = -2 балла")
 PENDING_FILE = os.path.join(DATA_DIR, "pending.json")
 
-INACTIVE_VALUE = -4
+INACTIVE_VALUE = -2
 PAGE_SIZE = 6
 ALLOWED_ATTACHMENTS = {"photo", "video", "doc"}   # голосовые, стикеры и пр. пропускаем
 PHOTO_BEFORE_SEC = 90   # фото, присланные отдельными сообщениями ДО текста заявки
