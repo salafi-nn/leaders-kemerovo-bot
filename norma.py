@@ -65,24 +65,38 @@ def _load_vk_token():
 
 
 def _prepare_creds_file():
-    """Файл ключа Google: service_account.json или переменная GOOGLE_CREDENTIALS_B64."""
-    if os.path.exists(CREDS_FILE):
-        return CREDS_FILE
+    """Файл ключа Google: service_account.json рядом с ботом/в data или переменные окружения."""
+    data_file = os.path.join(DATA_DIR, "service_account.json")
+    for path in (CREDS_FILE, data_file):
+        if os.path.exists(path):
+            return path
     b64 = (os.getenv("GOOGLE_CREDENTIALS_B64") or "").strip()
     raw = (os.getenv("GOOGLE_CREDENTIALS") or "").strip()
     if b64:
-        data = base64.b64decode(b64)
+        try:
+            payload = base64.b64decode(b64, validate=True)
+        except Exception as e:
+            raise RuntimeError(
+                f"Переменная GOOGLE_CREDENTIALS_B64 повреждена (длина {len(b64)}): {e}. "
+                "Загрузите service_account.json в папку data через «Файлы» в панели Bothost."
+            )
     elif raw:
-        data = raw.encode("utf-8")
+        payload = raw.encode("utf-8")
     else:
         raise RuntimeError(
-            "Нет ключа Google: положите service_account.json рядом с ботом или "
-            "задайте переменную окружения GOOGLE_CREDENTIALS_B64"
+            "Нет ключа Google: загрузите service_account.json в папку data через «Файлы» "
+            "в панели Bothost или задайте переменную окружения GOOGLE_CREDENTIALS_B64"
         )
-    path = os.path.join(DATA_DIR, "service_account.json")
-    with open(path, "wb") as f:
-        f.write(data)
-    return path
+    try:
+        json.loads(payload.decode("utf-8"))
+    except Exception as e:
+        raise RuntimeError(
+            f"Ключ Google из переменной не похож на JSON (длина {len(b64 or raw)}): {e}. "
+            "Загрузите service_account.json в папку data через «Файлы» в панели Bothost."
+        )
+    with open(data_file, "wb") as f:
+        f.write(payload)
+    return data_file
 
 
 VK_TOKEN = _load_vk_token()
